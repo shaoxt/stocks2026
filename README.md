@@ -42,7 +42,9 @@ The data is saved to a CSV file with a date stamp for monthly tracking.
    ```bash
    ./run.sh
    ```
-   ⏱️ This will take 15-30 minutes to fetch data for all ~600 stocks.
+   ⏱️ First run: Fetches ticker list from Wikipedia (~5 sec) + stock data (~15-30 min)
+
+   ⚡ Subsequent runs: Uses cached tickers (~15-30 min for stock data only)
 
 6. **Check your results**:
    ```bash
@@ -109,7 +111,7 @@ This will fetch data for 5 sample stocks (AAPL, MSFT, GOOGL, AMZN, TSLA) to veri
 
 ### Run the Stock Data Fetcher
 
-**Option 1: Using the shell script**
+**Option 1: Using the shell script (recommended)**
 ```bash
 ./run.sh
 ```
@@ -120,11 +122,34 @@ source venv/bin/activate
 python src/main.py
 ```
 
+**Option 3: With force refresh of ticker list**
+```bash
+source venv/bin/activate
+python src/main.py --refresh-tickers
+```
+
 The script will:
-1. Fetch all S&P 500 tickers from Wikipedia
-2. Fetch all Nasdaq 100 tickers from Wikipedia
-3. Retrieve financial metrics for each stock using yfinance
-4. Save the data to `output/stock_data_YYYY-MM-DD.csv`
+1. Load tickers from cache (or fetch from Wikipedia if cache is >30 days old)
+2. Retrieve financial metrics for each stock using yfinance
+3. Save the data to `output/stock_data_YYYY-MM-DD.csv`
+
+### Ticker Caching
+
+To improve performance, ticker lists are cached for 30 days:
+- **First run**: Fetches from Wikipedia and caches to `cache/tickers_cache.csv`
+- **Subsequent runs**: Uses cached tickers (saves ~5 seconds per run)
+- **Auto-refresh**: Cache automatically refreshes after 30 days
+- **Manual refresh**: Run `./refresh_tickers.sh` or use `--refresh-tickers` flag
+
+**To manually refresh the ticker cache:**
+```bash
+./refresh_tickers.sh
+```
+
+Or:
+```bash
+python src/main.py --refresh-tickers
+```
 
 ### Output
 
@@ -171,12 +196,16 @@ stocks2026/
 │   ├── __init__.py
 │   ├── main.py           # Main entry point
 │   ├── ticker_fetcher.py # Fetch S&P 500 & Nasdaq 100 tickers
-│   └── stock_data.py     # Fetch financial metrics
+│   ├── stock_data.py     # Fetch financial metrics
+│   └── test_run.py       # Test with sample stocks
+├── cache/                # Cached ticker lists (auto-managed)
 ├── output/               # Generated CSV files
+├── logs/                 # Log files for scheduled runs
 ├── tests/                # Test files
 ├── venv/                 # Virtual environment
 ├── requirements.txt      # Python dependencies
-├── run.sh               # Convenience script to run the program
+├── run.sh               # Main execution script
+├── refresh_tickers.sh   # Manually refresh ticker cache
 └── README.md            # This file
 ```
 

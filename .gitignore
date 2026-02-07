@@ -43,3 +43,7 @@ Thumbs.db
 # Output files
 output/*.csv
 logs/*.log
+
+# Cache files (but keep the directory structure)
+cache/*.csv
+!cache/.gitkeep

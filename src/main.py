@@ -2,6 +2,7 @@
 Main script to fetch stock data and save to CSV
 """
 import os
+import sys
 from datetime import datetime
 from ticker_fetcher import get_all_tickers
 from stock_data import fetch_all_stock_data
@@ -15,9 +16,14 @@ def main():
     print("Stock Data Fetcher - S&P 500 & Nasdaq 100")
     print("=" * 60)
 
+    # Check for force refresh flag
+    force_refresh = '--refresh-tickers' in sys.argv or '-r' in sys.argv
+
     # Get all tickers
     print("\n1. Fetching tickers...")
-    tickers = get_all_tickers()
+    if force_refresh:
+        print("   Force refresh enabled - fetching fresh ticker list...")
+    tickers = get_all_tickers(force_refresh=force_refresh)
 
     if not tickers:
         print("Error: No tickers found!")
@@ -57,4 +63,15 @@ def main():
 
 
 if __name__ == "__main__":
+    # Print usage if help flag
+    if '--help' in sys.argv or '-h' in sys.argv:
+        print("Usage: python src/main.py [OPTIONS]")
+        print("\nOptions:")
+        print("  -r, --refresh-tickers    Force refresh ticker list from Wikipedia")
+        print("  -h, --help              Show this help message")
+        print("\nExamples:")
+        print("  python src/main.py                    # Use cached tickers (if available)")
+        print("  python src/main.py --refresh-tickers  # Force refresh ticker list")
+        sys.exit(0)
+
     main()
