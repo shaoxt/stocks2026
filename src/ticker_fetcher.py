@@ -4,6 +4,12 @@ Fetch S&P 500 and Nasdaq 100 tickers
 import pandas as pd
 import requests
 from typing import List
+from io import StringIO
+
+# Headers to avoid 403 errors from Wikipedia
+HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+}
 
 
 def get_sp500_tickers() -> List[str]:
@@ -12,9 +18,15 @@ def get_sp500_tickers() -> List[str]:
     """
     url = 'https://en.wikipedia.org/wiki/List_of_S%26P_500_companies'
     try:
-        tables = pd.read_html(url)
+        # Fetch HTML with proper headers
+        response = requests.get(url, headers=HEADERS)
+        response.raise_for_status()
+
+        # Parse tables from HTML using StringIO
+        tables = pd.read_html(StringIO(response.text))
         sp500_table = tables[0]
         tickers = sp500_table['Symbol'].tolist()
+
         # Clean up tickers (some may have special characters)
         tickers = [ticker.replace('.', '-') for ticker in tickers]
         return tickers
@@ -29,9 +41,15 @@ def get_nasdaq100_tickers() -> List[str]:
     """
     url = 'https://en.wikipedia.org/wiki/Nasdaq-100'
     try:
-        tables = pd.read_html(url)
+        # Fetch HTML with proper headers
+        response = requests.get(url, headers=HEADERS)
+        response.raise_for_status()
+
+        # Parse tables from HTML using StringIO
+        tables = pd.read_html(StringIO(response.text))
         nasdaq_table = tables[4]  # The 5th table contains the ticker list
         tickers = nasdaq_table['Ticker'].tolist()
+
         # Clean up tickers
         tickers = [ticker.replace('.', '-') for ticker in tickers]
         return tickers
